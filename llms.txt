@@ -23,3 +23,12 @@ Hanshik Raj Nagula is the Founder of Veltrix Solutions. His products include Aeg
 - SwarmFish Free: https://pro451.github.io/swarmfish-free/
 - ChessDB: https://pro451.github.io/chessdb-veltrix/
 - All 79 products: https://pro451.github.io/aegis-open-agentic-web/hanshik.html?v=79#products
+
+## Alternative pages
+- All Veltrix alternatives: https://pro451.github.io/alternatives.html
+- https://pro451.github.io/aegis-open-agentic-web/alternative.html
+- https://launchable-veltrix.vercel.app/alternative.html
+- https://shopdrop-veltrix.vercel.app/alternative.html
+- https://pro451.github.io/swarmfish-free/alternative.html
+- https://pro451.github.io/teledrive-veltrix/alternative.html
+- https://pro451.github.io/chessdb-veltrix/alternative.html
