@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vex — Your AI Agents on a Pendrive</title>
-<meta name="description" content="Vex by Veltrix Solutions: a free portable AI agent app. Bots, plugins and local models live on your pendrive. Plug in, double-click, chat offline.">
+<meta name="description" content="Vex by Veltrix Solutions: a free portable AI agent app. Bots, plugins, built-in PDF/video/Word/PPT/design skills and local models live on your pendrive. Plug in, double-click, chat offline.">
 <link rel="icon" href="icon.svg">
 <style>
 :root{--bg:#212121;--side:#171717;--hover:#2f2f2f;--sel:#2a2a2a;--ink:#ececec;--mut:#b4b4b4;--dim:#8e8e8e;--line:#ffffff1a;--bubble:#303030;--composer:#303030;--acc:#10a37f}
@@ -75,6 +75,12 @@ main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
 .btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
 code{background:#1b1b1b;padding:2px 6px;border-radius:6px;font-size:13px}
 a{color:#7ab8ff}
+.field{width:100%;background:#1f1f1f;border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:11px 13px;font:inherit;margin:6px 0 12px}
+textarea.field{min-height:130px;resize:vertical;line-height:1.55}
+.skillgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:9px;margin:14px 0}
+.skillbtn{background:#1f1f1f;border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:14px 8px;cursor:pointer;font:inherit;font-weight:650}
+.skillbtn:hover{background:var(--hover)}.skillbtn small{display:block;color:var(--dim);font-weight:400;margin-top:4px;font-size:12px}
+.skillbtn:disabled{opacity:.45;cursor:wait}
 @media(max-width:760px){aside{display:none}aside.open{display:flex;position:fixed;inset:0 auto 0 0;z-index:8;box-shadow:8px 0 40px #000a}
  .me{max-width:88%}.empty h1{font-size:24px}.share{display:none}}
 </style></head><body>
@@ -87,6 +93,7 @@ a{color:#7ab8ff}
  <div class="sect">Your bots</div>
  <div id="bots"></div>
  <div class="side-foot">
+  <button class="navrow" data-open="skills"><span class="ic">✦</span>Skills</button>
   <button class="navrow" data-open="models"><span class="ic">⬢</span>Local models</button>
   <button class="navrow" data-open="plugins"><span class="ic">▦</span>Plugins</button>
   <button class="navrow" data-open="usb"><span class="ic">▤</span>Pendrive</button>
@@ -109,6 +116,7 @@ a{color:#7ab8ff}
    <div class="comp-bar">
     <button class="round" data-open="plugins" title="Plugins">＋</button>
     <button class="chip" data-open="models" id="modelChip">Local model</button>
+    <button class="chip" data-open="skills" title="PDF, video, Word, PPT, design">✦ Skills</button>
     <button class="chip" id="thinkChip" title="Plugins on/off">Plugins on</button>
     <button class="send" id="send" title="Send">↑</button>
    </div>
@@ -117,6 +125,32 @@ a{color:#7ab8ff}
   <div class="statusbar" id="status">starting…</div>
  </div>
 </main>
+
+<div class="panel" id="panel-skills"><div class="card">
+<h2>Built-in skills</h2><p>Make real files right here — no model, no account, works offline. On the pendrive, a copy also saves into <code>data/outputs/</code>.</p>
+<label>Title<input class="field" id="skillTitle" value="My Vex creation"></label>
+<label>Content <small style="color:var(--dim)">(# heading · - bullet · --- new slide)</small>
+<textarea class="field" id="skillBody"># Hello from Vex
+This file was made on my pendrive.
+- Fast
+- Private
+- Offline
+# Next slide
+- PDF, Word and PPT from the same text
+- Design poster and video too</textarea></label>
+<label>Theme<select class="field" id="skillTheme">
+<option value="beige">Beige (Veltrix)</option><option value="dark">Dark</option>
+<option value="teal">Teal</option><option value="coral">Coral</option></select></label>
+<div class="skillgrid">
+<button class="skillbtn" data-skill="pdf">PDF<small>.pdf document</small></button>
+<button class="skillbtn" data-skill="word">Word<small>.docx file</small></button>
+<button class="skillbtn" data-skill="ppt">PPT<small>.pptx slides</small></button>
+<button class="skillbtn" data-skill="design">Design<small>poster .png</small></button>
+<button class="skillbtn" data-skill="video">Video<small>.webm clip</small></button>
+</div>
+<p id="skillMsg">Or just chat: <code>pdf: My title | my text</code> · <code>ppt: Pitch | # Problem - point</code> · <code>video: Hello world</code></p>
+<div id="outputList"></div>
+<button class="btn ghost" data-close>Close</button></div></div>
 
 <div class="panel" id="panel-models"><div class="card">
 <h2>Local models</h2><p>Install a brain once, chat offline forever. Models run on this computer; chats and settings live on the pendrive.</p>
@@ -137,11 +171,12 @@ a{color:#7ab8ff}
 <div class="panel" id="panel-usb"><div class="card">
 <h2>Pendrive mode</h2>
 <p><b>Plug in → Vex icon + name show on the drive.</b> Windows blocks apps auto-launching from USB, so double-click <b>Start-Vex</b> on the drive.</p>
-<p>On this drive: <code>data/</code> chats, notes, tasks, memory · <code>models/</code> GGUF brains · <code>plugins/</code> your tools. Eject safely and everything travels with you.</p>
+<p>On this drive: <code>data/</code> chats, notes, tasks, memory · <code>data/outputs/</code> PDFs, Word, PPT, designs, videos you make · <code>models/</code> GGUF brains · <code>plugins/</code> your tools. Eject safely and everything travels with you.</p>
 <p>Backup = copy the whole <b>Vex</b> folder.</p>
 <p style="font-size:13px">UI inspired by modern chat apps and OpenMausBot (Apache-2.0, github.com/milind-soni/OpenMausBot) / Hermes-style agent workspaces. Original Veltrix code, not affiliated.</p>
 <button class="btn ghost" data-close>Close</button></div></div>
 
+<script src="skills.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -158,14 +193,21 @@ const CATALOG=[
  {name:"llama3.1:8b",size:"≈4.7 GB",ram:"16 GB",note:"Smart everyday agent"},
  {name:"qwen2.5:14b",size:"≈9 GB",ram:"32 GB",note:"Strongest, slower"}];
 const PLUGINS=[
+ {id:"pdf",name:"PDF skill",desc:"pdf: Title | text — real .pdf file"},
+ {id:"video",name:"Video skill",desc:"video: Title | lines — animated .webm clip"},
+ {id:"word",name:"Word skill",desc:"word: Title | text — real .docx file"},
+ {id:"ppt",name:"PPT skill",desc:"ppt: Title | # Slide - point — real .pptx deck"},
+ {id:"design",name:"Design skill",desc:"design: Title | text — poster .png"},
  {id:"calculator",name:"Calculator",desc:"Say 12*8 — instant answer, no model needed"},
  {id:"notes",name:"Notes",desc:"note: … / show notes — saved on pendrive"},
  {id:"tasks",name:"Tasks",desc:"task: … / show tasks — saved on pendrive"},
  {id:"memory",name:"Memory",desc:"remember: … — bots recall it later"}];
-const SUGS=["note: my first Vex note","12*8","task: try a local model","What can you do?"];
+const SUGS=["pdf: My first PDF | Made with Vex on my pendrive","ppt: My Pitch | # Problem - agents trust strangers","design: VEX | Your AI on a pendrive","12*8"];
 let bots=JSON.parse(localStorage.getItem("vex-bots")||"null")||DEFAULT_BOTS;
 let chats=JSON.parse(localStorage.getItem("vex-chats")||"{}");
 let pluginsOn=JSON.parse(localStorage.getItem("vex-plugins")||'["calculator","notes","tasks","memory"]');
+if(!localStorage.getItem("vex-skills-v1")){pluginsOn=[...new Set([...pluginsOn,"pdf","video","word","ppt","design"])];
+ localStorage.setItem("vex-skills-v1","1")}
 let cur=bots[0].id, server=false, model="", filter="";
 const color=b=>COLORS[[...b.id].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length];
 function save(){localStorage.setItem("vex-bots",JSON.stringify(bots));localStorage.setItem("vex-chats",JSON.stringify(chats));
@@ -197,9 +239,87 @@ async function status(){try{const r=await fetch("/api/status");const d=await r.j
   $("modelList").innerHTML=((d.models||[]).map(m=>`<div class="row"><span><b>${esc(m)}</b></span><span>installed</span></div>`).join("")
    +(d.gguf||[]).map(m=>`<div class="row"><span><b>${esc(m)}</b></span><span>on pendrive</span></div>`).join(""))
    ||"<p>No local model yet. Install one below.</p>";
+  refreshOutputs();
   const c=await (await fetch("/api/chats")).json(); if(Object.keys(c).length){chats=c;renderChat()}
  }catch(e){server=false;$("status").innerHTML="<span>● <b>browser mode</b></span><span>start Start-Vex for pendrive saving</span>";
   $("modelChip").textContent="Local model"}}
+/* ---- built-in skills: PDF / Word / PPT / Design / Video ---- */
+function downloadBlob(blob,name){const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+async function saveOutput(blob,name){if(!server)return false;
+ try{const b64=await new Promise((res,rej)=>{const r=new FileReader();
+   r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(blob)});
+  const r=await fetch("/api/outputs",{method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({name,data:b64})});const d=await r.json();refreshOutputs();return !!d.ok}
+ catch(e){return false}}
+async function refreshOutputs(){if(!server)return;
+ try{const d=await (await fetch("/api/outputs")).json();
+  $("outputList").innerHTML=(d.outputs||[]).length
+   ?"<h3>On this pendrive</h3>"+d.outputs.slice(0,8).map(o=>
+     `<div class="row"><span><b>${esc(o.name)}</b></span><small>${Math.max(1,Math.round(o.size/1024))} KB</small></div>`).join("")
+   :""}catch(e){}}
+function canvasWrap(ctx,text,x,y,maxW,lineH){let yy=y;
+ for(const raw of String(text||"").split(/\n/)){const words=raw.replace(/^#\s+/,"").replace(/^[-*]\s+/,"• ").split(/\s+/);
+  let line="";for(const w of words){if(ctx.measureText(line+" "+w).width>maxW&&line){ctx.fillText(line,x,yy);yy+=lineH;line=w}
+   else line=(line+" "+w).trim()}if(line){ctx.fillText(line,x,yy);yy+=lineH}}return yy}
+function drawDesign(title,body,themeName){
+ const t=VexSkills.THEMES[themeName]||VexSkills.THEMES.beige;
+ const c=document.createElement("canvas");c.width=1080;c.height=1080;const x=c.getContext("2d");
+ x.fillStyle="#"+t.bg;x.fillRect(0,0,1080,1080);
+ x.fillStyle="#"+t.accent;x.beginPath();x.arc(930,150,260,0,7);x.fill();
+ x.fillStyle="#"+t.soft;x.beginPath();x.arc(90,980,210,0,7);x.fill();
+ x.fillStyle="#"+t.accent;x.fillRect(80,120,120,14);
+ x.fillStyle="#"+t.ink;x.font="800 92px Arial";canvasWrap(x,title,80,290,880,104);
+ x.font="400 42px Arial";canvasWrap(x,body,80,560,860,58);
+ x.font="800 34px Arial";x.fillStyle="#"+t.accent;x.fillText("VEX · VELTRIX SOLUTIONS",80,990);
+ return new Promise(res=>c.toBlob(res,"image/png"))}
+async function makeVideo(title,body,themeName){
+ const t=VexSkills.THEMES[themeName]||VexSkills.THEMES.dark;
+ const scenes=[title,...String(body||"").split(/\n/).map(s=>s.replace(/^#\s+/,"").replace(/^[-*]\s+/,"")).filter(Boolean)].slice(0,5);
+ if(scenes.length<2)scenes.push("Made with Vex by Veltrix Solutions");
+ const c=document.createElement("canvas");c.width=1280;c.height=720;const x=c.getContext("2d");
+ const stream=c.captureStream(30);
+ const mime=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));
+ if(!mime)throw new Error("Video recording is not supported in this browser — try Chrome or Edge.");
+ const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:5000000});
+ const chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+ const done=new Promise(res=>rec.onstop=res);rec.start(200);
+ const per=1800,start=performance.now();
+ await new Promise(res=>{function frame(now){const el=now-start,idx=Math.min(scenes.length-1,Math.floor(el/per));
+   const p=(el%per)/per;x.fillStyle="#"+t.bg;x.fillRect(0,0,1280,720);
+   x.fillStyle="#"+t.accent;x.beginPath();x.arc(1130,110,190+Math.sin(el/450)*18,0,7);x.fill();
+   x.fillStyle="#"+t.soft;x.beginPath();x.arc(120,650,150,0,7);x.fill();
+   x.globalAlpha=Math.min(1,p*4);x.fillStyle="#"+t.ink;
+   x.font=(idx?"700 58px Arial":"800 84px Arial");canvasWrap(x,scenes[idx],90,300,1020,idx?74:96);
+   x.globalAlpha=1;x.fillStyle="#"+t.accent;x.fillRect(90,640,1100*(el/(per*scenes.length)),10);
+   x.font="800 28px Arial";x.fillText("VEX · VELTRIX SOLUTIONS",90,90);
+   if(el<per*scenes.length)requestAnimationFrame(frame);else res()}
+  requestAnimationFrame(frame)});
+ rec.stop();await done;return new Blob(chunks,{type:"video/webm"})}
+async function makeSkill(kind,title,body,themeName){
+ title=(title||"My Vex creation").trim();body=(body||"").trim();themeName=themeName||"beige";
+ const base=VexSkills.slug(title);let blob,name;
+ if(kind==="pdf"){blob=new Blob([VexSkills.makePDF(title,body,themeName)],{type:"application/pdf"});name=base+".pdf"}
+ else if(kind==="word"){blob=new Blob([VexSkills.makeDOCX(title,body,themeName)],
+   {type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});name=base+".docx"}
+ else if(kind==="ppt"){blob=new Blob([VexSkills.makePPTX(title,body,themeName)],
+   {type:"application/vnd.openxmlformats-officedocument.presentationml.presentation"});name=base+".pptx"}
+ else if(kind==="design"){blob=await drawDesign(title,body,themeName);name=base+"-design.png"}
+ else if(kind==="video"){blob=await makeVideo(title,body,themeName==="beige"?"dark":themeName);name=base+".webm"}
+ else throw new Error("Unknown skill");
+ downloadBlob(blob,name);const saved=await saveOutput(blob,name);
+ return {name,saved,size:blob.size}}
+async function skillCommand(t){
+ const m=t.trim().match(/^(pdf|word|docx|ppt|pptx|design|poster|video)\s*:\s*([\s\S]+)$/i);if(!m)return null;
+ const kind={docx:"word",pptx:"ppt",poster:"design"}[m[1].toLowerCase()]||m[1].toLowerCase();
+ if(!pluginsOn.includes(kind))return "That skill is off. Open Plugins and turn on the "+kind+" skill.";
+ const parts=m[2].split("|");const title=parts[0].trim();
+ const body=(parts.slice(1).join("|").trim()||title).replace(/\s+-\s+/g,"\n- ").replace(/\s+#\s+/g,"\n# ");
+ try{const r=await makeSkill(kind,title,body,"beige");
+  return "Done — made "+r.name+" ("+Math.max(1,Math.round(r.size/1024))+" KB). Download started"+
+   (r.saved?", and a copy saved on the pendrive in data/outputs/.":". Open Skills for themes and longer content.")}
+ catch(e){return "Skill failed: "+e.message}}
 function localPlugin(t){t=t.trim();
  if(pluginsOn.includes("calculator")&&/^\s*[\d+\-*/(). %]+$/.test(t)&&/\d\s*[-+*/]\s*\d/.test(t)){
    try{return t+" = "+Function("return ("+t+")")()}catch(e){}}
@@ -209,12 +329,12 @@ async function send(){const t=$("text").value.trim();if(!t||busy)return;busy=tru
  $("text").value="";autosize();
  chats[cur]=chats[cur]||[];chats[cur].push({role:"user",content:t});renderChat();save();
  $("wrap").insertAdjacentHTML("beforeend",'<div class="msg ai typing" id="typing">● ● ●</div>');$("chat").scrollTop=1e9;
- let reply=localPlugin(t);
+ let reply=await skillCommand(t)||localPlugin(t);
  if(!reply&&server){try{const msgs=[{role:"system",content:bot().sys},...chats[cur].slice(-12)];
    const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},
      body:JSON.stringify({model,messages:msgs,plugins:pluginsOn})});
    const d=await r.json();reply=d.reply||d.error}catch(e){reply="Local server stopped. Double-click Start-Vex again."}}
- if(!reply)reply="I'm in browser mode with no local model yet. Double-click Start-Vex on the pendrive, open Local models, install llama3.2:3b — then I think fully offline. Plugins like 12*8 already work.";
+ if(!reply)reply="I'm in browser mode with no local model yet. Double-click Start-Vex on the pendrive, open Local models, install llama3.2:3b — then I think fully offline. Skills already work: try pdf: My title | my text, or open ✦ Skills.";
  chats[cur].push({role:"assistant",content:reply});busy=false;$("send").disabled=false;renderChat();save();$("text").focus()}
 function autosize(){const el=$("text");el.style.height="auto";el.style.height=Math.min(el.scrollHeight,180)+"px"}
 $("send").onclick=send;
@@ -242,5 +362,14 @@ $("pluginList").innerHTML=PLUGINS.map(p=>`<div class="row"><span><b>${p.name}</b
  <input type="checkbox" data-plug="${p.id}" ${pluginsOn.includes(p.id)?"checked":""} style="width:20px;height:20px;accent-color:#10a37f"></div>`).join("");
 document.querySelectorAll("[data-plug]").forEach(el=>el.onchange=()=>{
  pluginsOn=el.checked?[...new Set([...pluginsOn,el.dataset.plug])]:pluginsOn.filter(x=>x!==el.dataset.plug);save()});
+document.querySelectorAll("[data-skill]").forEach(el=>el.onclick=async()=>{
+ const kind=el.dataset.skill;el.disabled=true;const old=el.innerHTML;
+ el.textContent=kind==="video"?"Recording…":"Making…";
+ try{const r=await makeSkill(kind,$("skillTitle").value,$("skillBody").value,$("skillTheme").value);
+  $("skillMsg").textContent="Done — "+r.name+" downloaded"+(r.saved?" and saved on the pendrive in data/outputs/.":".")}
+ catch(e){$("skillMsg").textContent="Failed: "+e.message}
+ el.disabled=false;el.innerHTML=old});
 renderBots();renderChat();status();$("text").focus();
+if(["#skills","#models","#plugins","#usb"].includes(location.hash))
+ $("panel-"+location.hash.slice(1)).classList.add("open");
 </script></body></html>
