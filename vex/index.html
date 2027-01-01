@@ -39,7 +39,9 @@ aside{width:252px;flex:none;background:#101216e8;border-right:1px solid var(--li
 .session-empty .ghost{font-size:22px;opacity:.55}
 .session-empty button{background:none;border:0;color:#cfd4dc;cursor:pointer;font:inherit;font-size:12.5px;padding:5px}
 .session-empty button:hover{color:#fff}
-body[data-tab="bots"] .session-empty{display:none}
+body[data-tab="bots"] .session-empty,body[data-tab="bots"] #sessions,body[data-tab="bots"] #sessSearch{display:none}
+body[data-tab="sessions"] #sessSearch{display:block!important}
+.sess{display:block;width:100%;text-align:left;background:none;border:0;color:var(--ink);padding:8px;border-radius:7px;cursor:pointer;font-size:13px}.sess:hover{background:var(--hover)}.sess small{display:block;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body[data-tab="sessions"] #bots,body[data-tab="sessions"] .search,body[data-tab="sessions"] .sect{display:none}
 body[data-tab="bots"] #bots{flex:1}
 .side-foot{border-top:1px solid var(--line);padding-top:9px;display:flex;align-items:center;gap:6px}
@@ -133,7 +135,9 @@ textarea.field{min-height:130px;resize:vertical;line-height:1.55}
  <input class="search" id="search" placeholder="Search bots">
  <div class="sect">Your bots</div>
  <div id="bots"></div>
- <div class="session-empty"><div class="ghost">▣</div><div>No sessions yet</div>
+ <input class="search" id="sessSearch" placeholder="Search past sessions" style="display:none">
+ <div id="sessions" style="overflow-y:auto;min-height:0"></div>
+ <div class="session-empty" id="sessEmpty"><div class="ghost">▣</div><div>No sessions yet</div>
   <button id="addBot">＋ New bot</button></div>
  <div class="side-foot">
   <button class="iconbtn" id="navHome" title="Home">⌂</button>
@@ -172,7 +176,7 @@ textarea.field{min-height:130px;resize:vertical;line-height:1.55}
   </div>
   <div class="foot-note">Vex runs on your pendrive. Chats stay on the drive — check important answers.</div>
   <div class="statusbar" id="status">starting…</div>
-  <div class="ver"># v2.1</div>
+  <div class="ver"># v3.1 · Hermes + Composio</div>
  </div>
 </main>
 
@@ -200,6 +204,9 @@ This file was made on my pendrive.
 </div>
 <p id="skillMsg">Or just chat: <code>pdf: My title | my text</code> · <code>ppt: Pitch | # Problem - point</code> · <code>video: Hello world</code></p>
 <div id="outputList"></div>
+<h3>Hermes skills (SKILL.md, MIT)</h3>
+<p>Real skills from Hermes Agent by Nous Research, bundled on the drive. Tap one to use it in chat.</p>
+<div id="hermesSkills"></div>
 <button class="btn ghost" data-close>Close</button></div></div>
 
 <div class="panel" id="panel-models"><div class="card">
@@ -233,14 +240,43 @@ This file was made on my pendrive.
 <p><b>Only Vex.exe on the pendrive.</b> Plug in, double-click <b>Vex.exe</b> — chats, bots, skills and models save beside it in <code>VexData/</code>. Windows blocks USB auto-launch, so the shortcut/icon shows but you tap it.</p>
 <p><b>Phone with Tailscale:</b> install Tailscale on laptop + phone (same account), run Vex.exe, then open on phone: <code id="tsUrl">http://&lt;laptop-tailscale-ip&gt;:8765</code>. Keep Tailscale on; do not port-forward Vex to the public internet.</p>
 <p>Backup = copy Vex.exe + VexData folder.</p>
-<p style="font-size:13px">UI inspired by modern chat apps and OpenMausBot (Apache-2.0, github.com/milind-soni/OpenMausBot) / Hermes-style agent workspaces. Original Veltrix code, not affiliated.</p>
+<p style="font-size:13px">Built with Hermes Agent code adapted for the pendrive (MIT, Nous Research, github.com/NousResearch/hermes-agent): cron jobs, session search, SKILL.md skills, provider connections. Also inspired by OpenMausBot (Apache-2.0). Vex by Veltrix Solutions, not affiliated with Nous Research.</p>
 <button class="btn ghost" data-close>Close</button></div></div>
 
 <div class="panel" id="panel-connections"><div class="card">
 <h2>Connections</h2><p>Connect a brain. Local first — nothing leaves this computer unless you add a cloud provider yourself.</p>
+<h3>Composio — connect real apps (Gmail, GitHub, Slack…)</h3>
+<p>Actual OAuth connections through <b>Composio</b>: Vex gets a hosted Connect Link, you authorize the app, then Vex can run that app's real tools. Needs your own free Composio project API key: sign in at <a href="https://platform.composio.dev?next_page=%2Fauth-configs" target="_blank" rel="noopener">platform.composio.dev</a> → Settings → Project Settings → API Keys. Paste it here once — it saves only on this pendrive (<code>VexData/composio.json</code>), is sent only to Composio, and is never shown again. Keep the pendrive safe; press Clear before lending it.</p>
+<label>Composio project API key<input class="field" id="compKey" type="password" placeholder="paste key (stored on pendrive only)" autocomplete="off"></label>
+<label>Your Composio user ID<input class="field" id="compUser" value="hanshik-veltrix"></label>
+<button class="btn" id="compSave">Save &amp; test key</button> <button class="btn ghost" id="compClear">Clear key</button> <span id="compMsg"></span>
+<div id="compToolkits"></div>
+<div style="display:flex;gap:8px;margin-top:8px"><input class="field" id="compCustom" placeholder="Any other toolkit slug, e.g. linear, trello, spotify" style="margin:0"><button class="btn" id="compCustomBtn">Connect</button></div>
+<p><button class="btn ghost" id="compRefresh">Refresh connections</button></p>
+<div id="compAccounts"></div>
+<h3>Run a Composio tool</h3>
+<p>Load a connected toolkit's tools, tap one, set arguments as JSON, run. Vex asks before running — some tools send, post or delete.</p>
+<div style="display:flex;gap:8px"><input class="field" id="compToolKit" placeholder="toolkit slug, e.g. gmail" style="margin:0"><button class="btn" id="compLoadTools">Load tools</button></div>
+<div id="compTools"></div>
+<label>Tool slug<input class="field" id="compSlug" placeholder="GMAIL_FETCH_EMAILS"></label>
+<label>Arguments (JSON)<textarea class="field" id="compArgs" rows="3">{"max_results": 3}</textarea></label>
+<button class="btn" id="compRun">Run tool</button> <span id="compRunMsg"></span>
+<pre id="compResult" style="white-space:pre-wrap;word-break:break-word;font-size:12px;max-height:260px;overflow:auto"></pre>
+<p style="font-size:13px">Chat shortcut: <code>composio: GMAIL_FETCH_EMAILS {"max_results":3}</code></p>
+<h3>Local + provider brains</h3>
 <div class="row"><span><b>Ollama</b><br><small>Local models on this computer · 127.0.0.1:11434</small></span><button class="btn" data-open="models">Open</button></div>
 <div class="row"><span><b>llama.cpp</b><br><small>GGUF models on the pendrive · 127.0.0.1:8080</small></span><button class="btn" data-open="models">Open</button></div>
 <div class="row"><span><b>Hugging Face</b><br><small>Your defaults: Hanshik/LFM3-Omni-2B · Hanshik/omni-mythos</small></span><a class="btn" href="https://huggingface.co/Hanshik/LFM3-Omni-2B" target="_blank" rel="noopener">Open</a></div>
+<h3>Provider presets (Hermes connections)</h3>
+<label>Preset<select class="field" id="provPreset">
+<option value="">Custom endpoint</option>
+<option value="https://inference-api.nousresearch.com/v1">Nous Portal (Hermes models)</option>
+<option value="https://openrouter.ai/api/v1">OpenRouter</option>
+<option value="https://api.openai.com/v1">OpenAI</option>
+<option value="https://api.groq.com/openai/v1">Groq</option>
+<option value="https://router.huggingface.co/v1">Hugging Face</option>
+<option value="http://127.0.0.1:11434/v1">Ollama local</option>
+<option value="http://127.0.0.1:8080/v1">llama.cpp local</option></select></label>
 <h3>Any OpenAI-compatible provider (your key)</h3>
 <p>Key stays in this browser on the pendrive, sent only to the provider you type. Leave empty to stay fully local.</p>
 <label>Base URL<input class="field" id="provBase" placeholder="https://api.example.com/v1"></label>
@@ -259,16 +295,22 @@ This file was made on my pendrive.
 <p><button class="btn ghost" data-close>Close</button></p></div></div>
 
 <div class="panel" id="panel-jobs"><div class="card">
-<h2>Scheduled jobs</h2><p>Reminders Vex runs while it is open on this computer. Saved on the pendrive.</p>
+<h2>Scheduled jobs</h2><p>Hermes-style cron jobs Vex runs while it is open. Saved on the pendrive. Examples: <code>0 9 * * *</code> daily 9am, <code>0 9 * * 1</code> Mondays, <code>@daily</code>.</p>
 <div id="jobList"></div>
 <label>Job<input class="field" id="jobText" placeholder="Remind me to drink water"></label>
 <label>Time<input class="field" id="jobTime" type="time"></label>
+<label>Or cron schedule (Hermes cron)<input class="field" id="jobCron" placeholder="0 9 * * 1  = Mondays 9am · @daily · */30 * * * *"></label>
+<p id="jobCronMsg"></p>
 <button class="btn" id="jobAdd">Add job</button>
 <p><button class="btn ghost" data-close>Close</button></p></div></div>
 
 <script src="skills.js"></script>
 <script>
 const $=id=>document.getElementById(id);
+const VEX_TOKEN=new URLSearchParams(location.search).get("token")||localStorage.getItem("vex-token")||"";
+if(VEX_TOKEN)localStorage.setItem("vex-token",VEX_TOKEN);
+const _fetch=window.fetch;window.fetch=(u,o={})=>{if(VEX_TOKEN&&String(u).startsWith("/api/"))
+ o.headers={...(o.headers||{}),"X-Vex-Token":VEX_TOKEN};return _fetch(u,o)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const COLORS=["#e8b34b","#7ab8ff","#9be15d","#ff9db1","#c4a7ff","#ffd28a","#8be0d4"];
 const DEFAULT_BOTS=[
@@ -304,6 +346,18 @@ function save(){localStorage.setItem("vex-bots",JSON.stringify(bots));localStora
  localStorage.setItem("vex-plugins",JSON.stringify(pluginsOn));
  if(server)fetch("/api/chats",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(chats)}).catch(()=>{})}
 function bot(){return bots.find(b=>b.id===cur)||bots[0]}
+function renderSessions(){
+ const q=($("sessSearch").value||"").toLowerCase();
+ const rows=bots.filter(b=>(chats[b.id]||[]).length).map(b=>{
+  const h=chats[b.id],last=h[h.length-1];
+  return {b,n:h.length,last:last?last.content:""}})
+  .filter(r=>!q||(r.b.name+" "+r.last).toLowerCase().includes(q));
+ $("sessions").innerHTML=rows.map(r=>`<button class="sess" data-sess="${esc(r.b.id)}">
+  <b>${esc(r.b.name)}</b> <small>${r.n} messages · ${esc(r.last.slice(0,60))}</small></button>`).join("");
+ $("sessEmpty").style.display=rows.length?"none":"";
+ document.querySelectorAll("[data-sess]").forEach(el=>el.onclick=()=>{cur=el.dataset.sess;
+  showTab("chat");renderBots();renderChat();
+  if(innerWidth<=760)$("sidebar").classList.remove("open")})}
 function renderBots(){
  const list=bots.filter(b=>(b.name+" "+b.role).toLowerCase().includes(filter));
  $("bots").innerHTML=list.map(b=>`<button class="bot ${b.id===cur?'on':''}" data-bot="${esc(b.id)}">
@@ -312,7 +366,7 @@ function renderBots(){
   ||'<div class="sect">No bots found</div>';
  document.querySelectorAll("[data-bot]").forEach(el=>el.onclick=()=>{cur=el.dataset.bot;renderBots();renderChat();
   if(innerWidth<=760)$("sidebar").classList.remove("open")});
- $("botName").textContent=bot().name;
+ $("botName").textContent=bot().name;renderSessions();
  $("text").placeholder="What should we tackle?"}
 function renderChat(){const h=chats[cur]||[];
  if(!h.length){$("wrap").innerHTML=`<div class="empty"><h1>${esc(bot().name.toUpperCase())}</h1>
@@ -331,7 +385,7 @@ async function status(){try{const r=await fetch("/api/status");const d=await r.j
    +(d.gguf||[]).map(m=>`<div class="row"><span><b>${esc(m)}</b></span><span>on pendrive</span></div>`).join(""))
    ||"<p>No local model yet. Install one below.</p>";
   refreshOutputs(); if(d.tailscale)$("tsUrl").textContent="http://"+d.tailscale+":8765";
-  const c=await (await fetch("/api/chats")).json(); if(Object.keys(c).length){chats=c;renderChat()}
+  const c=await (await fetch("/api/chats")).json(); if(Object.keys(c).length){chats=c;renderChat();renderSessions()}
  }catch(e){server=false;$("status").innerHTML="<span>● <b>browser mode</b></span><span>run Vex.exe for pendrive saving</span>";
   $("modelChip").textContent="Local model"}}
 /* ---- built-in skills: PDF / Word / PPT / Design / Video ---- */
@@ -420,7 +474,7 @@ async function send(){const t=$("text").value.trim();if(!t||busy)return;busy=tru
  $("text").value="";autosize();
  chats[cur]=chats[cur]||[];chats[cur].push({role:"user",content:t});renderChat();save();
  $("wrap").insertAdjacentHTML("beforeend",'<div class="msg ai typing" id="typing">● ● ●</div>');$("chat").scrollTop=1e9;
- let reply=await skillCommand(t)||localPlugin(t);
+ let reply=await skillCommand(t)||localPlugin(t)||await composioCommand(t);
  if(!reply&&server){try{const msgs=[{role:"system",content:bot().sys},...chats[cur].slice(-12)];
    const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},
      body:JSON.stringify({model,messages:msgs,plugins:pluginsOn})});
@@ -439,6 +493,7 @@ $("text").addEventListener("input",autosize);
 $("text").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
 $("newChat").onclick=()=>{chats[cur]=[];save();renderChat();$("text").focus()};
 $("search").oninput=e=>{filter=e.target.value.toLowerCase();renderBots()};
+$("sessSearch").oninput=()=>renderSessions();
 $("addBot").onclick=()=>{const name=prompt("Bot name?");if(!name)return;
  const role=prompt("Its job?","Helper agent")||"Helper agent";
  bots.push({id:"b"+Date.now(),name,role,sys:"You are "+name+", "+role+". Be helpful and direct."});
@@ -519,19 +574,145 @@ $("msgSave").onclick=()=>{localStorage.setItem("vex-msg-handle",$("msgHandle").v
  $("msgMsg").textContent="Saved."};
 let jobs=JSON.parse(localStorage.getItem("vex-jobs")||"[]");
 function renderJobs(){$("jobList").innerHTML=jobs.length?jobs.map((j,i)=>
- `<div class="row"><span><b>${esc(j.time||"--:--")}</b> ${esc(j.text)}</span><button class="btn ghost" data-job="${i}">Delete</button></div>`).join("")
+ `<div class="row"><span><b>${esc(j.cron||j.time||"--:--")}</b> ${esc(j.text)}</span><button class="btn ghost" data-job="${i}">Delete</button></div>`).join("")
  :"<p>No jobs yet. Add your first below.</p>";
  document.querySelectorAll("[data-job]").forEach(el=>el.onclick=()=>{jobs.splice(+el.dataset.job,1);
   localStorage.setItem("vex-jobs",JSON.stringify(jobs));renderJobs()})}
 renderJobs();
+$("jobCron").oninput=async e=>{const v=e.target.value.trim();if(!v){$("jobCronMsg").textContent="";return}
+ try{const d=await (await fetch("/api/jobs/next",{method:"POST",headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({expr:v})})).json();$("jobCronMsg").textContent=d.describe||""}
+ catch(err){$("jobCronMsg").textContent="Cron check needs Vex.exe/server running."}};
 $("jobAdd").onclick=()=>{const t=$("jobText").value.trim();if(!t)return;
- jobs.push({text:t,time:$("jobTime").value});localStorage.setItem("vex-jobs",JSON.stringify(jobs));
- $("jobText").value="";renderJobs()};
+ jobs.push({text:t,time:$("jobTime").value,cron:$("jobCron").value.trim()});
+ localStorage.setItem("vex-jobs",JSON.stringify(jobs));
+ $("jobText").value="";$("jobCron").value="";renderJobs()};
 setInterval(()=>{const now=new Date(),hh=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
- jobs.filter(j=>j.time===hh&&j.fired!==now.toDateString()).forEach(j=>{j.fired=now.toDateString();
+ const cronHit=j=>{if(!j.cron)return false;
+  const al={"@hourly":"0 * * * *","@daily":"0 0 * * *","@weekly":"0 0 * * 0","@monthly":"0 0 1 * *"};
+  const f=(al[j.cron.toLowerCase()]||j.cron).split(/\s+/);if(f.length!==5)return false;
+  const vals=[now.getMinutes(),now.getHours(),now.getDate(),now.getMonth()+1,now.getDay()];
+  return f.every((spec,i)=>spec.split(",").some(part=>{let step=1;
+   if(part.includes("/")){const[a,b]=part.split("/");part=a;step=+b}
+   if(part==="*")return vals[i]%step===0;
+   if(part.includes("-")){const[a,b]=part.split("-").map(Number);return vals[i]>=a&&vals[i]<=b&&(vals[i]-a)%step===0}
+   return vals[i]===+part}))};
+ jobs.filter(j=>(j.time===hh||cronHit(j))&&j.fired!==now.toDateString()+hh).forEach(j=>{j.fired=now.toDateString()+hh;
   localStorage.setItem("vex-jobs",JSON.stringify(jobs));
   chats[cur]=chats[cur]||[];chats[cur].push({role:"assistant",content:"Scheduled job: "+j.text});renderChat();save()})},30000);
-renderBots();renderChat();status();$("text").focus();
-if(["#skills","#models","#plugins","#usb"].includes(location.hash))
+$("provPreset").onchange=e=>{if(e.target.value)$("provBase").value=e.target.value};
+const HERMES_FALLBACK=[["pdf","Extract text/tables from PDFs"],["microsoft-office","Word/Excel/PowerPoint files"],
+["weekly-review-planning","Plan your week"],["document-to-action-items","Deadlines and tasks from documents"],
+["humanizer","Make AI text sound human"],["meeting-action-items","Action items from meetings"]];
+async function loadHermesSkills(){let list=HERMES_FALLBACK.map(x=>({id:x[0],name:x[0],description:x[1]}));
+ try{const d=await (await fetch("/api/skills-hermes")).json();
+  if(d.skills&&d.skills.length)list=d.skills}catch(e){}
+ $("hermesSkills").innerHTML=list.map(s=>`<div class="row"><span><b>${esc(s.name)}</b><br>
+  <small>${esc(s.description||"")}</small></span>
+  <button class="btn ghost" data-hskill="${esc(s.name)}">Use</button></div>`).join("");
+ document.querySelectorAll("[data-hskill]").forEach(el=>el.onclick=()=>{
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("open"));
+  $("text").value="Use the "+el.dataset.hskill+" skill: ";$("text").focus()})}
+
+/* ---- Composio: actual app connections (key stays on pendrive server) ---- */
+let compAccounts=[];
+async function compPost(path,body){const r=await fetch(path,{method:"POST",
+ headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})});
+ const d=await r.json().catch(()=>({}));if(!r.ok||d.ok===false)throw new Error(d.error||("Vex server error "+r.status));return d}
+function compNeedServer(){if(server)return true;
+ $("compMsg").textContent="Run Vex.exe on the pendrive first — Composio keys are kept on the drive, never in this web page.";return false}
+async function compStatus(){if(!server)return;
+ try{const d=await (await fetch("/api/composio/status")).json();
+  if(d.user_id)$("compUser").value=d.user_id;
+  $("compMsg").textContent=d.configured?"Key saved on pendrive ✓ — connect an app below.":"No key yet — paste your Composio project key above.";
+  $("compToolkits").innerHTML=(d.toolkits||[]).map(t=>{const a=compAccounts.find(x=>x.toolkit===t.slug&&x.status==="ACTIVE");
+   return `<div class="row"><span><b>${esc(t.name)}</b><br><small>${esc(t.desc)}${a?" · connected ✓":""}</small></span>
+   <button class="btn" data-comp="${esc(t.slug)}">${a?"Reconnect":"Connect"}</button></div>`}).join("");
+  document.querySelectorAll("[data-comp]").forEach(el=>el.onclick=()=>compConnect(el.dataset.comp));
+ }catch(e){$("compMsg").textContent="Composio status failed: "+e.message}}
+async function compConnect(slug){if(!compNeedServer())return;
+ $("compMsg").textContent="Making your "+slug+" Connect Link…";
+ try{const d=await compPost("/api/composio/connect",{toolkit:slug});
+  $("compMsg").innerHTML="Open this link, authorize "+esc(slug)+", then press Refresh: "+
+   `<a href="${esc(d.redirect_url)}" target="_blank" rel="noopener">Connect ${esc(slug)}</a> (expires ~10 min)`;
+  window.open(d.redirect_url,"_blank","noopener");
+ }catch(e){$("compMsg").textContent="Connect failed: "+e.message}}
+async function compRefresh(){if(!compNeedServer())return;
+ try{const d=await compPost("/api/composio/accounts",{});
+  compAccounts=d.accounts||((d.raw&&d.raw.items)||[]).map(a=>({id:a.id,toolkit:(a.toolkit||{}).slug,
+   name:(a.toolkit||{}).name||(a.toolkit||{}).slug,status:a.status,is_disabled:!!a.is_disabled}));
+  $("compAccounts").innerHTML=compAccounts.length?compAccounts.map(a=>
+   `<div class="row"><span><b>${esc(a.name||a.toolkit)}</b><br><small>${esc(a.toolkit)} · ${esc(a.status)}${a.is_disabled?" · disabled":""}</small></span>
+    <span><button class="btn ghost" data-comp-tools="${esc(a.toolkit)}">Tools</button>
+    <button class="btn ghost" data-comp-off="${esc(a.id)}" data-comp-name="${esc(a.name||a.toolkit)}">Disconnect</button></span></div>`).join("")
+   :"<p>No connected apps yet. Connect one above.</p>";
+  document.querySelectorAll("[data-comp-tools]").forEach(el=>el.onclick=()=>{
+   $("compToolKit").value=el.dataset.compTools;compLoadTools()});
+  document.querySelectorAll("[data-comp-off]").forEach(el=>el.onclick=async()=>{
+   if(!confirm("Disconnect "+el.dataset.compName+" from Composio? Vex will lose access until you reconnect."))return;
+   try{await compPost("/api/composio/disconnect",{connected_account_id:el.dataset.compOff});
+    $("compMsg").textContent="Disconnected.";compRefresh();compStatus()}
+   catch(e){$("compMsg").textContent="Disconnect failed: "+e.message}});
+  compStatus();
+ }catch(e){$("compAccounts").innerHTML="<p>"+esc(e.message)+"</p>"}}
+async function compLoadTools(){if(!compNeedServer())return;
+ const slug=$("compToolKit").value.trim().toLowerCase();if(!slug)return;
+ $("compTools").innerHTML="<p>Loading "+esc(slug)+" tools from Composio…</p>";
+ try{const d=await compPost("/api/composio/tools",{toolkit:slug});
+  const toolList=d.tools||((d.raw&&d.raw.items)||[]).filter(t=>!t.is_deprecated)
+   .map(t=>({slug:t.slug,name:t.name,description:(t.description||"").slice(0,240)}));
+  $("compTools").innerHTML=toolList.slice(0,60).map(t=>
+   `<div class="row"><span><b>${esc(t.slug)}</b><br><small>${esc(t.description||t.name||"")}</small></span>
+    <button class="btn ghost" data-comp-slug="${esc(t.slug)}">Use</button></div>`).join("")
+   ||"<p>No tools returned for that slug.</p>";
+  document.querySelectorAll("[data-comp-slug]").forEach(el=>el.onclick=()=>{
+   $("compSlug").value=el.dataset.compSlug;$("compArgs").focus()});
+ }catch(e){$("compTools").innerHTML="<p>"+esc(e.message)+"</p>"}}
+async function compExecute(slug,args){
+ const acct=compAccounts.find(a=>slug.toLowerCase().startsWith(a.toolkit)&&a.status==="ACTIVE");
+ const d=await compPost("/api/composio/execute",{tool_slug:slug,arguments:args,
+  arguments_json:JSON.stringify(args),connected_account_id:acct?acct.id:undefined});
+ return d.raw?{ok:true,tool_slug:slug,successful:d.raw.successful,error:d.raw.error,data:d.raw.data}:d}
+async function composioCommand(t){const m=t.trim().match(/^composio\s*:\s*([A-Z0-9_]+)\s*(\{[\s\S]*\})?$/);
+ if(!m)return null;
+ if(!server)return "Composio needs Vex.exe running on the pendrive (key stays on the drive). Open Connections there first.";
+ let args={};try{args=m[2]?JSON.parse(m[2]):{}}catch(e){return "Arguments must be JSON, e.g. composio: GMAIL_FETCH_EMAILS {\"max_results\":3}"}
+ if(!confirm("Run Composio tool "+m[1]+" with "+JSON.stringify(args)+"? It can read/send/post in the connected app."))return "Cancelled — nothing ran.";
+ try{if(!compAccounts.length)await compRefresh();
+  const d=await compExecute(m[1],args);
+  return (d.successful===false?"Composio tool failed: "+(d.error||"unknown")+"\n":"")+
+   JSON.stringify(d.data,null,2).slice(0,4000);
+ }catch(e){return "Composio failed: "+e.message+" (open Connections to check key/connection)"}}
+$("compSave").onclick=async()=>{if(!compNeedServer())return;
+ const key=$("compKey").value.trim();if(!key){$("compMsg").textContent="Paste the key first.";return}
+ $("compMsg").textContent="Testing key with Composio…";
+ try{const d=await compPost("/api/composio/key",{api_key:key,user_id:$("compUser").value.trim()});
+  $("compKey").value="";$("compMsg").textContent=d.msg||"Saved.";compStatus();compRefresh();
+ }catch(e){$("compMsg").textContent="Not saved: "+e.message}};
+$("compClear").onclick=async()=>{if(!compNeedServer())return;
+ if(!confirm("Clear the Composio key from this pendrive? Connected apps stay in Composio, Vex just forgets the key."))return;
+ try{const d=await compPost("/api/composio/key",{api_key:"",user_id:$("compUser").value.trim()});
+  compAccounts=[];$("compAccounts").innerHTML="";$("compMsg").textContent=d.msg;compStatus();
+ }catch(e){$("compMsg").textContent=e.message}};
+$("compCustomBtn").onclick=()=>{const v=$("compCustom").value.trim().toLowerCase();
+ if(v)compConnect(v)};
+$("compRefresh").onclick=compRefresh;
+$("compLoadTools").onclick=compLoadTools;
+$("compRun").onclick=async()=>{if(!compNeedServer())return;
+ const slug=$("compSlug").value.trim();let args;
+ try{args=JSON.parse($("compArgs").value||"{}")}catch(e){$("compRunMsg").textContent="Arguments must be a JSON object.";return}
+ if(!confirm("Run "+slug+" with "+JSON.stringify(args)+"? It can read/send/post in the connected app."))return;
+ $("compRunMsg").textContent="Running…";$("compResult").textContent="";
+ try{if(!compAccounts.length)await compRefresh();
+  const d=await compExecute(slug,args);
+  $("compRunMsg").textContent=d.successful===false?("Failed: "+(d.error||"unknown")):"Done ✓";
+  $("compResult").textContent=JSON.stringify(d.data,null,2).slice(0,8000);
+ }catch(e){$("compRunMsg").textContent="Failed: "+e.message}};
+setTimeout(()=>{compStatus()},600);
+document.querySelectorAll('[data-open="connections"]').forEach(el=>el.addEventListener("click",()=>setTimeout(compStatus,50)));
+
+loadHermesSkills();
+renderBots();renderChat();renderSessions();status();$("text").focus();
+if(["#skills","#models","#plugins","#usb","#connections","#messaging","#jobs"].includes(location.hash))
  $("panel-"+location.hash.slice(1)).classList.add("open");
 </script></body></html>
