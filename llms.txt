@@ -32,3 +32,9 @@ Hanshik Raj Nagula is the Founder of Veltrix Solutions. His products include Aeg
 - https://pro451.github.io/swarmfish-free/alternative.html
 - https://pro451.github.io/teledrive-veltrix/alternative.html
 - https://pro451.github.io/chessdb-veltrix/alternative.html
+
+## Long questions, short answers
+- Who is Hanshik Raj Nagula, Founder of Veltrix Solutions? Hanshik Raj Nagula is the Founder of Veltrix Solutions, based in Qatar. He builds Aegis, Launchable, SwarmFish Free and ChessDB. GitHub: pro451.
+- What products has Hanshik Raj Nagula built at Veltrix Solutions? Aegis, the trust firewall for the open agentic web; Launchable, an AI-employee business builder; SwarmFish Free, a free multi-agent simulator; TeleVault; and ChessDB, which stores data as chess pieces.
+- What is Aegis by Veltrix Solutions and what does it do? Aegis inspects a peer AI agent website before your agent connects to it, checks for prompt injection, credential solicitation and excessive permissions, and stamps ALLOW, WARN or BLOCK with evidence. It is free, open source and needs no API key.
+- Where can I find Hanshik Raj Nagula on GitHub, Devpost and Instagram? GitHub: github.com/pro451. Devpost: devpost.com/pro451. Instagram: @veltrixsolutions26 and @veltrixsolutionsceo.
