@@ -81,6 +81,16 @@ textarea.field{min-height:130px;resize:vertical;line-height:1.55}
 .skillbtn{background:#1f1f1f;border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:14px 8px;cursor:pointer;font:inherit;font-weight:650}
 .skillbtn:hover{background:var(--hover)}.skillbtn small{display:block;color:var(--dim);font-weight:400;margin-top:4px;font-size:12px}
 .skillbtn:disabled{opacity:.45;cursor:wait}
+.tabs{display:flex;gap:6px;background:#2a2a2a;border:1px solid var(--line);border-radius:999px;padding:4px;margin:0 auto}
+.tab{border:0;background:transparent;color:var(--dim);font:inherit;font-weight:700;padding:7px 22px;border-radius:999px;cursor:pointer}
+.tab.on{background:#f4f4f4;color:#111}
+#botsView{display:none;overflow:auto;padding:28px 20px 60px}
+#botsView.on{display:block}
+.botsgrid{max-width:980px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.botcard{background:#212121;border:1px solid var(--line);border-radius:20px;padding:20px;text-align:left;color:var(--ink);cursor:pointer;font:inherit}
+.botcard:hover{background:#2a2a2a}.botcard .big{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#111;margin-bottom:12px}
+.botcard b{font-size:19px}.botcard small{display:block;color:var(--dim);margin-top:5px;line-height:1.45}
+.botcard .go{margin-top:14px;color:#10a37f;font-weight:700}
 @media(max-width:760px){aside{display:none}aside.open{display:flex;position:fixed;inset:0 auto 0 0;z-index:8;box-shadow:8px 0 40px #000a}
  .me{max-width:88%}.empty h1{font-size:24px}.share{display:none}}
 </style></head><body>
@@ -107,9 +117,11 @@ textarea.field{min-height:130px;resize:vertical;line-height:1.55}
    <button class="iconbtn" id="openSide" title="Open sidebar">☰</button>
    <button class="modelpick" data-open="models"><span id="botName">Vex</span><span class="chev" id="modelChev">▾</span></button>
   </div>
+  <nav class="tabs"><button class="tab on" id="tabChat">Chat</button><button class="tab" id="tabBots">Bots</button></nav>
   <div class="top-right"><button class="share" data-open="usb">Pendrive</button></div>
  </div>
  <div id="chat"><div class="wrap" id="wrap"></div></div>
+ <section id="botsView"><div class="botsgrid" id="botsGrid"></div></section>
  <div class="comp-zone">
   <div class="comp">
    <textarea id="text" rows="1" placeholder="Message Vex"></textarea>
@@ -159,6 +171,14 @@ This file was made on my pendrive.
 <p>1. Install Ollama free from <a href="https://ollama.com/download" target="_blank" rel="noopener">ollama.com/download</a><br>
 2. Pick a model below and press Install.<br>3. Come back and chat. No account, no subscription.</p>
 <div id="catalog"></div>
+<h3>Your Hugging Face models (default)</h3>
+<div class="row"><span><b>Hanshik/LFM3-Omni-2B</b><br><small>Your model · any-to-any 2B · ~4.3 GB weights · LFM Open License v1.0 · desktop</small></span><a class="btn" href="https://huggingface.co/Hanshik/LFM3-Omni-2B" target="_blank" rel="noopener">Open</a></div>
+<div class="row"><span><b>Hanshik/omni-mythos</b><br><small>Your Hugging Face Space/app</small></span><a class="btn" href="https://huggingface.co/spaces/Hanshik/omni-mythos" target="_blank" rel="noopener">Open</a></div>
+<h3>Import a local model</h3>
+<p>Pick a <code>.gguf</code> file — in pendrive mode it copies into <code>models/</code> on the drive. Or paste a Hugging Face repo id to save it as a default.</p>
+<input type="file" id="ggufFile" accept=".gguf" class="field">
+<div style="display:flex;gap:8px;margin-top:8px"><input class="field" id="hfRepo" placeholder="Hugging Face repo, e.g. Hanshik/LFM3-Omni-2B" style="margin:0"><button class="btn" id="hfAdd">Add</button></div>
+<p id="importMsg"></p><div id="hfList"></div>
 <h3>Or GGUF on the pendrive</h3>
 <p>Put a <code>.gguf</code> model in the <code>models/</code> folder on this drive and run llama.cpp's <code>llama-server</code> — Vex detects it on port 8080.</p>
 <button class="btn ghost" data-close>Close</button></div></div>
@@ -170,9 +190,11 @@ This file was made on my pendrive.
 
 <div class="panel" id="panel-usb"><div class="card">
 <h2>Pendrive mode</h2>
-<p><b>Plug in → Vex icon + name show on the drive.</b> Windows blocks apps auto-launching from USB, so double-click <b>Start-Vex</b> on the drive.</p>
+<p><b>Plug in → Vex icon + name show on the drive.</b> Windows blocks apps auto-launching from USB, so double-click <b>Vex.exe</b> on the drive.</p>
 <p>On this drive: <code>data/</code> chats, notes, tasks, memory · <code>data/outputs/</code> PDFs, Word, PPT, designs, videos you make · <code>models/</code> GGUF brains · <code>plugins/</code> your tools. Eject safely and everything travels with you.</p>
-<p>Backup = copy the whole <b>Vex</b> folder.</p>
+<p><b>Only Vex.exe on the pendrive.</b> Plug in, double-click <b>Vex.exe</b> — chats, bots, skills and models save beside it in <code>VexData/</code>. Windows blocks USB auto-launch, so the shortcut/icon shows but you tap it.</p>
+<p><b>Phone with Tailscale:</b> install Tailscale on laptop + phone (same account), run Vex.exe, then open on phone: <code id="tsUrl">http://&lt;laptop-tailscale-ip&gt;:8765</code>. Keep Tailscale on; do not port-forward Vex to the public internet.</p>
+<p>Backup = copy Vex.exe + VexData folder.</p>
 <p style="font-size:13px">UI inspired by modern chat apps and OpenMausBot (Apache-2.0, github.com/milind-soni/OpenMausBot) / Hermes-style agent workspaces. Original Veltrix code, not affiliated.</p>
 <button class="btn ghost" data-close>Close</button></div></div>
 
@@ -239,9 +261,9 @@ async function status(){try{const r=await fetch("/api/status");const d=await r.j
   $("modelList").innerHTML=((d.models||[]).map(m=>`<div class="row"><span><b>${esc(m)}</b></span><span>installed</span></div>`).join("")
    +(d.gguf||[]).map(m=>`<div class="row"><span><b>${esc(m)}</b></span><span>on pendrive</span></div>`).join(""))
    ||"<p>No local model yet. Install one below.</p>";
-  refreshOutputs();
+  refreshOutputs(); if(d.tailscale)$("tsUrl").textContent="http://"+d.tailscale+":8765";
   const c=await (await fetch("/api/chats")).json(); if(Object.keys(c).length){chats=c;renderChat()}
- }catch(e){server=false;$("status").innerHTML="<span>● <b>browser mode</b></span><span>start Start-Vex for pendrive saving</span>";
+ }catch(e){server=false;$("status").innerHTML="<span>● <b>browser mode</b></span><span>run Vex.exe for pendrive saving</span>";
   $("modelChip").textContent="Local model"}}
 /* ---- built-in skills: PDF / Word / PPT / Design / Video ---- */
 function downloadBlob(blob,name){const a=document.createElement("a");
@@ -251,7 +273,7 @@ async function saveOutput(blob,name){if(!server)return false;
  try{const b64=await new Promise((res,rej)=>{const r=new FileReader();
    r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(blob)});
   const r=await fetch("/api/outputs",{method:"POST",headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({name,data:b64})});const d=await r.json();refreshOutputs();return !!d.ok}
+   body:JSON.stringify({name,data:b64})});const d=await r.json();refreshOutputs(); if(d.tailscale)$("tsUrl").textContent="http://"+d.tailscale+":8765";return !!d.ok}
  catch(e){return false}}
 async function refreshOutputs(){if(!server)return;
  try{const d=await (await fetch("/api/outputs")).json();
@@ -333,8 +355,8 @@ async function send(){const t=$("text").value.trim();if(!t||busy)return;busy=tru
  if(!reply&&server){try{const msgs=[{role:"system",content:bot().sys},...chats[cur].slice(-12)];
    const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},
      body:JSON.stringify({model,messages:msgs,plugins:pluginsOn})});
-   const d=await r.json();reply=d.reply||d.error}catch(e){reply="Local server stopped. Double-click Start-Vex again."}}
- if(!reply)reply="I'm in browser mode with no local model yet. Double-click Start-Vex on the pendrive, open Local models, install llama3.2:3b — then I think fully offline. Skills already work: try pdf: My title | my text, or open ✦ Skills.";
+   const d=await r.json();reply=d.reply||d.error}catch(e){reply="Local server stopped. Double-click Vex.exe again."}}
+ if(!reply)reply="I'm in browser mode with no local model yet. Double-click Vex.exe on the pendrive, open Local models, install llama3.2:3b — then I think fully offline. Skills already work: try pdf: My title | my text, or open ✦ Skills.";
  chats[cur].push({role:"assistant",content:reply});busy=false;$("send").disabled=false;renderChat();save();$("text").focus()}
 function autosize(){const el=$("text");el.style.height="auto";el.style.height=Math.min(el.scrollHeight,180)+"px"}
 $("send").onclick=send;
@@ -369,6 +391,42 @@ document.querySelectorAll("[data-skill]").forEach(el=>el.onclick=async()=>{
   $("skillMsg").textContent="Done — "+r.name+" downloaded"+(r.saved?" and saved on the pendrive in data/outputs/.":".")}
  catch(e){$("skillMsg").textContent="Failed: "+e.message}
  el.disabled=false;el.innerHTML=old});
+
+/* ---- Chat / Bots tabs (Grok-Bot style roster) ---- */
+function renderBotsGrid(){
+ $("botsGrid").innerHTML=bots.map(b=>`<button class="botcard" data-card="${esc(b.id)}">
+  <span class="big" style="background:${color(b)}">${esc(b.name[0].toUpperCase())}</span>
+  <b>${esc(b.name)}</b><small>${esc(b.role)}</small>
+  <small>${esc(b.sys||"")}</small><div class="go">Chat with ${esc(b.name)} →</div></button>`).join("")
+ +`<button class="botcard" id="cardNew"><span class="big" style="background:#f4f4f4">＋</span><b>New bot</b><small>Make your own agent — name it, give it a job, it lives on the pendrive.</small><div class="go">Create bot →</div></button>`;
+ document.querySelectorAll("[data-card]").forEach(el=>el.onclick=()=>{cur=el.dataset.card;showTab("chat");renderBots();renderChat()});
+ $("cardNew").onclick=()=>$("addBot").click()}
+function showTab(which){
+ const botsOn=which==="bots";
+ $("tabChat").classList.toggle("on",!botsOn);$("tabBots").classList.toggle("on",botsOn);
+ $("botsView").classList.toggle("on",botsOn);
+ $("chat").style.display=botsOn?"none":"";document.querySelector(".comp-zone").style.display=botsOn?"none":"";
+ if(botsOn)renderBotsGrid()}
+$("tabChat").onclick=()=>showTab("chat");$("tabBots").onclick=()=>showTab("bots");
+if(location.hash==="#bots")showTab("bots");
+/* ---- Hugging Face defaults + local model import ---- */
+let hfModels=JSON.parse(localStorage.getItem("vex-hf")||'["Hanshik/LFM3-Omni-2B","Hanshik/omni-mythos"]');
+function renderHF(){$("hfList").innerHTML=hfModels.map(m=>`<div class="row"><span><b>${esc(m)}</b><br><small>saved default</small></span></div>`).join("");
+ localStorage.setItem("vex-hf",JSON.stringify(hfModels))}
+renderHF();
+$("hfAdd").onclick=()=>{const v=$("hfRepo").value.trim().replace(/^https:\/\/huggingface\.co\/(spaces\/)?/,"");
+ if(!/^[\w.-]+\/[\w.-]+$/.test(v)){$("importMsg").textContent="Type owner/model, e.g. Hanshik/LFM3-Omni-2B";return}
+ if(!hfModels.includes(v))hfModels.push(v);renderHF();$("hfRepo").value="";
+ $("importMsg").textContent="Saved "+v+" as a default model."};
+$("ggufFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;
+ if(!server){$("importMsg").textContent="Run Vex.exe on the pendrive first, then import — the file copies onto the drive.";return}
+ $("importMsg").textContent="Copying "+f.name+" to pendrive models/ …";
+ try{const buf=new Uint8Array(await f.arrayBuffer());let bin="";
+  for(let i=0;i<buf.length;i+=32768)bin+=String.fromCharCode(...buf.subarray(i,i+32768));
+  const r=await fetch("/api/models/import",{method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({name:f.name,data:btoa(bin)})});const d=await r.json();
+  $("importMsg").textContent=d.ok?("Imported "+d.name+" — now on the pendrive. Run llama-server with it, Vex detects port 8080."):(d.error||"Import failed");
+  status()}catch(err){$("importMsg").textContent="Import failed: "+err.message}};
 renderBots();renderChat();status();$("text").focus();
 if(["#skills","#models","#plugins","#usb"].includes(location.hash))
  $("panel-"+location.hash.slice(1)).classList.add("open");
