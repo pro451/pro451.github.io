@@ -1,81 +1,151 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vex by Veltrix Solutions — Your AI Agents on a Pendrive</title>
-<meta name="description" content="Vex is a free portable AI agent app: a team of bots, plugins, and local models that live on your pendrive. Plug in, double-click, chat offline.">
+<title>Vex — Your AI Agents on a Pendrive</title>
+<meta name="description" content="Vex by Veltrix Solutions: a free portable AI agent app. Bots, plugins and local models live on your pendrive. Plug in, double-click, chat offline.">
 <link rel="icon" href="icon.svg">
 <style>
-:root{--bg:#111008;--panel:#1b190f;--paper:#f3ead8;--mut:#b8ab8d;--acc:#e8b34b;--red:#e4572e;--line:#38331f}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--paper);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;height:100dvh;display:flex}
-aside{width:290px;border-right:1px solid var(--line);padding:1rem;display:flex;flex-direction:column;gap:.6rem;background:var(--panel)}
-.logo{font-size:2.2rem;font-weight:900;letter-spacing:-.03em}.logo span{color:var(--acc)}
-.sub{color:var(--mut);font-size:.85rem;margin-bottom:.6rem}
-.bot{display:flex;gap:.7rem;align-items:center;width:100%;text-align:left;background:transparent;color:var(--paper);border:1px solid transparent;padding:.7rem;cursor:pointer;font-size:1rem}
-.bot:hover,.bot.on{background:#26220f;border-color:var(--line)}
-.ava{width:42px;height:42px;display:grid;place-items:center;font-weight:900;background:var(--acc);color:#111008;flex:none}
-.bot small{display:block;color:var(--mut)}
-main{flex:1;display:flex;flex-direction:column;min-width:0}
-.top{padding:1rem 1.2rem;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center}
-.badge{border:1px solid var(--line);padding:.35rem .6rem;font-size:.8rem;color:var(--mut)}
-.badge b{color:var(--acc)}
-#chat{flex:1;overflow:auto;padding:1.2rem;display:flex;flex-direction:column;gap:.8rem}
-.msg{max-width:78%;padding:.85rem 1rem;line-height:1.5;white-space:pre-wrap}
-.me{align-self:flex-end;background:var(--acc);color:#111008;font-weight:600}
-.ai{align-self:flex-start;background:var(--panel);border:1px solid var(--line)}
-.composer{display:flex;gap:.6rem;padding:1rem;border-top:1px solid var(--line)}
-input,select,textarea{background:#0c0b06;color:var(--paper);border:1px solid var(--line);padding:.85rem;font-size:1rem}
-#text{flex:1}button.send{background:var(--red);color:#fff;border:0;padding:0 1.6rem;font-weight:900;cursor:pointer;font-size:1rem}
-.panel{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;place-items:center;padding:1rem;z-index:5}
-.panel.open{display:grid}.card{background:var(--panel);border:1px solid var(--line);max-width:720px;width:100%;max-height:90dvh;overflow:auto;padding:1.4rem}
-.card h2{margin-top:0}.row{display:flex;justify-content:space-between;gap:1rem;padding:.8rem 0;border-bottom:1px dashed var(--line);align-items:center}
-.btn{background:var(--acc);color:#111008;border:0;padding:.7rem 1rem;font-weight:800;cursor:pointer}
-.btn.ghost{background:transparent;color:var(--paper);border:1px solid var(--line)}
-code{background:#0c0b06;padding:.15rem .4rem}
-@media(max-width:720px){aside{width:86px;padding:.6rem}.bot small,.bot .nm,.sub{display:none}.logo{font-size:1.3rem}.msg{max-width:92%}}
+:root{--bg:#212121;--side:#171717;--hover:#2f2f2f;--sel:#2a2a2a;--ink:#ececec;--mut:#b4b4b4;--dim:#8e8e8e;--line:#ffffff1a;--bubble:#303030;--composer:#303030;--acc:#10a37f}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-sans-system,-apple-system,"Segoe UI",Inter,Roboto,Arial,sans-serif;display:flex;height:100dvh;overflow:hidden;font-size:15px}
+/* sidebar */
+aside{width:272px;flex:none;background:var(--side);display:flex;flex-direction:column;padding:10px 8px;gap:2px}
+.side-top{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 10px}
+.mark{width:30px;height:30px;border-radius:50%;background:var(--ink);color:#171717;display:grid;place-items:center;font-weight:800;font-size:15px}
+.iconbtn{background:none;border:0;color:var(--mut);width:34px;height:34px;border-radius:8px;cursor:pointer;font-size:16px}
+.iconbtn:hover{background:var(--hover);color:var(--ink)}
+.navrow{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:0;color:var(--ink);padding:9px 10px;border-radius:10px;cursor:pointer;font-size:14.5px}
+.navrow:hover{background:var(--hover)}
+.navrow .ic{width:18px;text-align:center;color:var(--mut);font-size:15px}
+.search{margin:6px 2px 10px;background:#212121;border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:8px 11px;font-size:14px;width:calc(100% - 4px)}
+.search::placeholder{color:var(--dim)}
+.sect{color:var(--dim);font-size:12.5px;padding:12px 10px 5px}
+#bots{overflow-y:auto;flex:1;min-height:0}
+.bot{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:0;color:var(--ink);padding:8px 10px;border-radius:10px;cursor:pointer;font-size:14.5px}
+.bot:hover{background:var(--hover)}.bot.on{background:var(--sel)}
+.ava{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#111;flex:none}
+.bot .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bot small{display:block;color:var(--dim);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side-foot{border-top:1px solid var(--line);padding-top:8px}
+.userrow{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:10px}
+.userrow:hover{background:var(--hover)}
+.userrow small{display:block;color:var(--dim);font-size:12px}
+/* main */
+main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+.top{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;flex:none}
+.modelpick{display:flex;align-items:center;gap:6px;background:none;border:0;color:var(--ink);font-size:17px;font-weight:600;padding:7px 10px;border-radius:10px;cursor:pointer}
+.modelpick:hover{background:var(--hover)}.modelpick .chev{color:var(--dim);font-size:12px}
+.top-right{display:flex;align-items:center;gap:8px}
+.share{background:var(--ink);color:#171717;border:0;border-radius:999px;padding:7px 14px;font-weight:600;cursor:pointer;font-size:14px}
+#chat{flex:1;overflow-y:auto;padding:10px 16px 24px;scroll-behavior:smooth}
+.wrap{max-width:768px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+.empty{margin-top:16dvh;text-align:center}
+.empty h1{font-size:30px;font-weight:600;margin:0 0 26px;letter-spacing:-.01em}
+.sugs{display:flex;flex-wrap:wrap;gap:9px;justify-content:center}
+.sug{background:none;border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:8px 15px;cursor:pointer;font-size:14px}
+.sug:hover{background:var(--hover);color:var(--ink)}
+.msg{line-height:1.65;white-space:pre-wrap;word-break:break-word;font-size:15.5px}
+.me{align-self:flex-end;background:var(--bubble);border-radius:22px;padding:10px 17px;max-width:75%}
+.ai{align-self:stretch}
+.ai .who{font-weight:600;font-size:13.5px;margin-bottom:5px;display:flex;align-items:center;gap:8px}
+.ai .who .ava{width:22px;height:22px;font-size:11px}
+.typing{color:var(--dim)}
+/* composer */
+.comp-zone{flex:none;padding:0 16px 10px}
+.comp{max-width:768px;margin:0 auto;background:var(--composer);border:1px solid var(--line);border-radius:26px;padding:10px 12px 8px;box-shadow:0 8px 30px #00000040}
+.comp textarea{width:100%;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:15.5px;resize:none;max-height:180px;padding:4px 6px}
+.comp textarea::placeholder{color:var(--dim)}
+.comp-bar{display:flex;align-items:center;gap:6px}
+.round{width:34px;height:34px;border-radius:50%;border:0;background:none;color:var(--mut);cursor:pointer;font-size:18px;display:grid;place-items:center}
+.round:hover{background:#ffffff14;color:var(--ink)}
+.chip{background:none;border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:13px}
+.chip:hover{background:#ffffff10;color:var(--ink)}
+.send{margin-left:auto;width:34px;height:34px;border-radius:50%;border:0;background:var(--ink);color:#171717;cursor:pointer;font-size:16px;font-weight:800;display:grid;place-items:center}
+.send:disabled{opacity:.35;cursor:default}
+.foot-note{text-align:center;color:var(--dim);font-size:12px;padding:8px 0 2px}
+.statusbar{display:flex;gap:14px;justify-content:center;color:var(--dim);font-size:12px;padding:0 0 6px;flex-wrap:wrap}
+.statusbar b{color:var(--mut);font-weight:600}
+/* panels */
+.panel{position:fixed;inset:0;background:#000000a6;display:none;place-items:center;padding:16px;z-index:9}
+.panel.open{display:grid}
+.card{background:#2a2a2a;border:1px solid var(--line);border-radius:18px;max-width:640px;width:100%;max-height:88dvh;overflow:auto;padding:24px}
+.card h2{margin:0 0 6px;font-size:19px}.card p{color:var(--mut);line-height:1.55}
+.row{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.row small{color:var(--dim)}
+.btn{background:var(--ink);color:#171717;border:0;border-radius:999px;padding:8px 16px;font-weight:600;cursor:pointer}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+code{background:#1b1b1b;padding:2px 6px;border-radius:6px;font-size:13px}
+a{color:#7ab8ff}
+@media(max-width:760px){aside{display:none}aside.open{display:flex;position:fixed;inset:0 auto 0 0;z-index:8;box-shadow:8px 0 40px #000a}
+ .me{max-width:88%}.empty h1{font-size:24px}.share{display:none}}
 </style></head><body>
-<aside>
- <div class="logo">VEX<span>.</span></div>
- <div class="sub">Your agents. Your pendrive.<br>By Veltrix Solutions</div>
+<aside id="sidebar">
+ <div class="side-top"><div class="mark">V</div>
+  <button class="iconbtn" id="collapse" title="Close sidebar">◧</button></div>
+ <button class="navrow" id="newChat"><span class="ic">✎</span>New chat</button>
+ <button class="navrow" id="addBot"><span class="ic">＋</span>New bot</button>
+ <input class="search" id="search" placeholder="Search bots">
+ <div class="sect">Your bots</div>
  <div id="bots"></div>
- <button class="bot" id="addBot"><span class="ava">+</span><span class="nm">New bot<small>Make your own agent</small></span></button>
- <div style="flex:1"></div>
- <button class="bot" data-open="models"><span class="ava">M</span><span class="nm">Local models<small id="modelState">checking…</small></span></button>
- <button class="bot" data-open="plugins"><span class="ava">P</span><span class="nm">Plugins<small>Notes, tasks, calc, memory</small></span></button>
- <button class="bot" data-open="usb"><span class="ava">U</span><span class="nm">Pendrive<small>Icon, chats, backup</small></span></button>
+ <div class="side-foot">
+  <button class="navrow" data-open="models"><span class="ic">⬢</span>Local models</button>
+  <button class="navrow" data-open="plugins"><span class="ic">▦</span>Plugins</button>
+  <button class="navrow" data-open="usb"><span class="ic">▤</span>Pendrive</button>
+  <div class="userrow"><span class="ava" style="background:#e8b34b">H</span>
+   <span>Hanshik<small>Veltrix Solutions · Founder</small></span></div>
+ </div>
 </aside>
 <main>
- <div class="top"><div><b id="botName">Vex</b> <span class="sub" id="botRole"></span></div>
- <span class="badge" id="status">starting…</span></div>
- <div id="chat"></div>
- <div class="composer"><input id="text" placeholder="Message your agent…  try: note: hello  ·  12*8  ·  task: homework">
- <button class="send" id="send">SEND</button></div>
+ <div class="top">
+  <div style="display:flex;align-items:center;gap:4px">
+   <button class="iconbtn" id="openSide" title="Open sidebar">☰</button>
+   <button class="modelpick" data-open="models"><span id="botName">Vex</span><span class="chev" id="modelChev">▾</span></button>
+  </div>
+  <div class="top-right"><button class="share" data-open="usb">Pendrive</button></div>
+ </div>
+ <div id="chat"><div class="wrap" id="wrap"></div></div>
+ <div class="comp-zone">
+  <div class="comp">
+   <textarea id="text" rows="1" placeholder="Message Vex"></textarea>
+   <div class="comp-bar">
+    <button class="round" data-open="plugins" title="Plugins">＋</button>
+    <button class="chip" data-open="models" id="modelChip">Local model</button>
+    <button class="chip" id="thinkChip" title="Plugins on/off">Plugins on</button>
+    <button class="send" id="send" title="Send">↑</button>
+   </div>
+  </div>
+  <div class="foot-note">Vex runs on your pendrive. Chats stay on the drive — check important answers.</div>
+  <div class="statusbar" id="status">starting…</div>
+ </div>
 </main>
 
 <div class="panel" id="panel-models"><div class="card">
 <h2>Local models</h2><p>Install a brain once, chat offline forever. Models run on this computer; chats and settings live on the pendrive.</p>
 <div id="modelList"></div>
 <h3>Install with Ollama (easiest)</h3>
-<p>1. Install Ollama free from <a href="https://ollama.com/download" target="_blank" rel="noopener" style="color:var(--acc)">ollama.com/download</a><br>
-2. Pick a model below and press Install — Vex downloads it through Ollama.<br>
-3. Come back and chat. No account, no subscription.</p>
+<p>1. Install Ollama free from <a href="https://ollama.com/download" target="_blank" rel="noopener">ollama.com/download</a><br>
+2. Pick a model below and press Install.<br>3. Come back and chat. No account, no subscription.</p>
 <div id="catalog"></div>
 <h3>Or GGUF on the pendrive</h3>
-<p>Put a <code>.gguf</code> model in the <code>models/</code> folder on this drive and run llama.cpp's <code>llama-server</code> — Vex detects it on port 8080 automatically.</p>
+<p>Put a <code>.gguf</code> model in the <code>models/</code> folder on this drive and run llama.cpp's <code>llama-server</code> — Vex detects it on port 8080.</p>
 <button class="btn ghost" data-close>Close</button></div></div>
 
 <div class="panel" id="panel-plugins"><div class="card">
-<h2>Plugins</h2><p>Tools your agents can use. Everything saves on the pendrive.</p><div id="pluginList"></div>
+<h2>Plugins</h2><p>Tools your bots can use. Everything saves on the pendrive.</p><div id="pluginList"></div>
 <p>Add your own: make <code>plugins/my-plugin/plugin.json</code> on the drive with name, description and trigger words.</p>
 <button class="btn ghost" data-close>Close</button></div></div>
 
 <div class="panel" id="panel-usb"><div class="card">
 <h2>Pendrive mode</h2>
-<p><b>Plug in → Vex icon + name show on the drive.</b> Windows blocks apps auto-launching from USB (safety), so double-click <b>Start-Vex</b> on the drive, or the <b>Vex</b> shortcut on your Desktop — it finds the pendrive by itself.</p>
+<p><b>Plug in → Vex icon + name show on the drive.</b> Windows blocks apps auto-launching from USB, so double-click <b>Start-Vex</b> on the drive.</p>
 <p>On this drive: <code>data/</code> chats, notes, tasks, memory · <code>models/</code> GGUF brains · <code>plugins/</code> your tools. Eject safely and everything travels with you.</p>
-<p>Backup = copy the whole <b>Vex</b> folder. That's it.</p>
+<p>Backup = copy the whole <b>Vex</b> folder.</p>
+<p style="font-size:13px">UI inspired by modern chat apps and OpenMausBot (Apache-2.0, github.com/milind-soni/OpenMausBot) / Hermes-style agent workspaces. Original Veltrix code, not affiliated.</p>
 <button class="btn ghost" data-close>Close</button></div></div>
 
 <script>
 const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const COLORS=["#e8b34b","#7ab8ff","#9be15d","#ff9db1","#c4a7ff","#ffd28a","#8be0d4"];
 const DEFAULT_BOTS=[
  {id:"vex",name:"Vex",role:"Main agent · does everything",sys:"You are Vex, a sharp helpful agent by Veltrix Solutions. Be direct and useful."},
  {id:"coder",name:"Forge",role:"Coding agent",sys:"You are Forge, a coding agent. Give working code first, short explanation after."},
@@ -91,52 +161,77 @@ const PLUGINS=[
  {id:"calculator",name:"Calculator",desc:"Say 12*8 — instant answer, no model needed"},
  {id:"notes",name:"Notes",desc:"note: … / show notes — saved on pendrive"},
  {id:"tasks",name:"Tasks",desc:"task: … / show tasks — saved on pendrive"},
- {id:"memory",name:"Memory",desc:"remember: … — agents recall it later"}];
+ {id:"memory",name:"Memory",desc:"remember: … — bots recall it later"}];
+const SUGS=["note: my first Vex note","12*8","task: try a local model","What can you do?"];
 let bots=JSON.parse(localStorage.getItem("vex-bots")||"null")||DEFAULT_BOTS;
 let chats=JSON.parse(localStorage.getItem("vex-chats")||"{}");
 let pluginsOn=JSON.parse(localStorage.getItem("vex-plugins")||'["calculator","notes","tasks","memory"]');
-let cur=bots[0].id, server=false, model="";
+let cur=bots[0].id, server=false, model="", filter="";
+const color=b=>COLORS[[...b.id].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length];
 function save(){localStorage.setItem("vex-bots",JSON.stringify(bots));localStorage.setItem("vex-chats",JSON.stringify(chats));
  localStorage.setItem("vex-plugins",JSON.stringify(pluginsOn));
  if(server)fetch("/api/chats",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(chats)}).catch(()=>{})}
-function bot(){return bots.find(b=>b.id===cur)}
-function renderBots(){$("bots").innerHTML=bots.map(b=>`<button class="bot ${b.id===cur?'on':''}" data-bot="${b.id}">
- <span class="ava">${b.name[0].toUpperCase()}</span><span class="nm">${b.name}<small>${b.role}</small></span></button>`).join("");
- document.querySelectorAll("[data-bot]").forEach(el=>el.onclick=()=>{cur=el.dataset.bot;renderBots();renderChat()});
- $("botName").textContent=bot().name;$("botRole").textContent="· "+bot().role}
+function bot(){return bots.find(b=>b.id===cur)||bots[0]}
+function renderBots(){
+ const list=bots.filter(b=>(b.name+" "+b.role).toLowerCase().includes(filter));
+ $("bots").innerHTML=list.map(b=>`<button class="bot ${b.id===cur?'on':''}" data-bot="${esc(b.id)}">
+  <span class="ava" style="background:${color(b)}">${esc(b.name[0].toUpperCase())}</span>
+  <span class="nm">${esc(b.name)}<small>${esc(b.role)}</small></span></button>`).join("")
+  ||'<div class="sect">No bots found</div>';
+ document.querySelectorAll("[data-bot]").forEach(el=>el.onclick=()=>{cur=el.dataset.bot;renderBots();renderChat();
+  if(innerWidth<=760)$("sidebar").classList.remove("open")});
+ $("botName").textContent=bot().name;
+ $("text").placeholder="Message "+bot().name}
 function renderChat(){const h=chats[cur]||[];
- $("chat").innerHTML=h.length?h.map(m=>`<div class="msg ${m.role==='user'?'me':'ai'}">${m.content.replace(/</g,"&lt;")}</div>`).join("")
- :`<div class="msg ai">Yo, I'm ${bot().name}. ${bot().role}. Ask me anything — or try a plugin: <b>note: hello</b>, <b>12*8</b>, <b>task: homework</b>.</div>`;
+ if(!h.length){$("wrap").innerHTML=`<div class="empty"><h1>What can ${esc(bot().name)} do for you?</h1>
+  <div class="sugs">${SUGS.map(s=>`<button class="sug" data-sug="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>`;
+  document.querySelectorAll("[data-sug]").forEach(el=>el.onclick=()=>{$("text").value=el.dataset.sug;send()});return}
+ $("wrap").innerHTML=h.map(m=>m.role==="user"
+  ?`<div class="msg me">${esc(m.content)}</div>`
+  :`<div class="msg ai"><div class="who"><span class="ava" style="background:${color(bot())}">${esc(bot().name[0].toUpperCase())}</span>${esc(bot().name)}</div>${esc(m.content)}</div>`).join("");
  $("chat").scrollTop=1e9}
 async function status(){try{const r=await fetch("/api/status");const d=await r.json();server=true;
   model=(d.models||[])[0]||"";
-  $("status").innerHTML=`pendrive mode · <b>${d.ollama?("Ollama: "+(model||"no model yet")):d.llamacpp?"llama.cpp connected":"no model yet — open Local models"}</b>`;
-  $("modelState").textContent=model||(d.gguf&&d.gguf[0])||"install one";
-  $("modelList").innerHTML=(d.models||[]).map(m=>`<div class="row"><span><b>${m}</b></span><span class="badge">installed</span></div>`).join("")
-   +(d.gguf||[]).map(m=>`<div class="row"><span><b>${m}</b></span><span class="badge">on pendrive</span></div>`).join("")
+  $("status").innerHTML=`<span>● <b>pendrive mode</b></span><span>${d.ollama?("Ollama: <b>"+esc(model||"no model yet")+"</b>"):d.llamacpp?"<b>llama.cpp connected</b>":"no model yet — open Local models"}</span><span>chats on drive</span>`;
+  $("modelChip").textContent=model||(d.gguf&&d.gguf[0])||"Install model";
+  $("modelList").innerHTML=((d.models||[]).map(m=>`<div class="row"><span><b>${esc(m)}</b></span><span>installed</span></div>`).join("")
+   +(d.gguf||[]).map(m=>`<div class="row"><span><b>${esc(m)}</b></span><span>on pendrive</span></div>`).join(""))
    ||"<p>No local model yet. Install one below.</p>";
   const c=await (await fetch("/api/chats")).json(); if(Object.keys(c).length){chats=c;renderChat()}
- }catch(e){server=false;$("status").innerHTML="browser mode · <b>start Start-Vex for pendrive saving</b>";$("modelState").textContent="open Start-Vex"}}
+ }catch(e){server=false;$("status").innerHTML="<span>● <b>browser mode</b></span><span>start Start-Vex for pendrive saving</span>";
+  $("modelChip").textContent="Local model"}}
 function localPlugin(t){t=t.trim();
  if(pluginsOn.includes("calculator")&&/^\s*[\d+\-*/(). %]+$/.test(t)&&/\d\s*[-+*/]\s*\d/.test(t)){
    try{return t+" = "+Function("return ("+t+")")()}catch(e){}}
  return null}
-async function send(){const t=$("text").value.trim();if(!t)return;$("text").value="";
+let busy=false;
+async function send(){const t=$("text").value.trim();if(!t||busy)return;busy=true;$("send").disabled=true;
+ $("text").value="";autosize();
  chats[cur]=chats[cur]||[];chats[cur].push({role:"user",content:t});renderChat();save();
+ $("wrap").insertAdjacentHTML("beforeend",'<div class="msg ai typing" id="typing">● ● ●</div>');$("chat").scrollTop=1e9;
  let reply=localPlugin(t);
- if(!reply&&server){try{const mem="";const msgs=[{role:"system",content:bot().sys},...chats[cur].slice(-12)];
+ if(!reply&&server){try{const msgs=[{role:"system",content:bot().sys},...chats[cur].slice(-12)];
    const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},
      body:JSON.stringify({model,messages:msgs,plugins:pluginsOn})});
    const d=await r.json();reply=d.reply||d.error}catch(e){reply="Local server stopped. Double-click Start-Vex again."}}
  if(!reply)reply="I'm in browser mode with no local model yet. Double-click Start-Vex on the pendrive, open Local models, install llama3.2:3b — then I think fully offline. Plugins like 12*8 already work.";
- chats[cur].push({role:"assistant",content:reply});renderChat();save()}
-$("send").onclick=send;$("text").onkeydown=e=>{if(e.key==="Enter")send()};
+ chats[cur].push({role:"assistant",content:reply});busy=false;$("send").disabled=false;renderChat();save();$("text").focus()}
+function autosize(){const el=$("text");el.style.height="auto";el.style.height=Math.min(el.scrollHeight,180)+"px"}
+$("send").onclick=send;
+$("text").addEventListener("input",autosize);
+$("text").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
+$("newChat").onclick=()=>{chats[cur]=[];save();renderChat();$("text").focus()};
+$("search").oninput=e=>{filter=e.target.value.toLowerCase();renderBots()};
 $("addBot").onclick=()=>{const name=prompt("Bot name?");if(!name)return;
  const role=prompt("Its job?","Helper agent")||"Helper agent";
  bots.push({id:"b"+Date.now(),name,role,sys:"You are "+name+", "+role+". Be helpful and direct."});
  cur=bots[bots.length-1].id;save();renderBots();renderChat()};
+$("openSide").onclick=()=>$("sidebar").classList.toggle("open");
+$("collapse").onclick=()=>$("sidebar").classList.remove("open");
+$("thinkChip").onclick=()=>$("panel-plugins").classList.add("open");
 document.querySelectorAll("[data-open]").forEach(el=>el.onclick=()=>$("panel-"+el.dataset.open).classList.add("open"));
 document.querySelectorAll("[data-close]").forEach(el=>el.onclick=()=>el.closest(".panel").classList.remove("open"));
+document.querySelectorAll(".panel").forEach(p=>p.addEventListener("click",e=>{if(e.target===p)p.classList.remove("open")}));
 $("catalog").innerHTML=CATALOG.map(m=>`<div class="row"><span><b>${m.name}</b><br><small>${m.size} · RAM ${m.ram} · ${m.note}</small></span>
  <button class="btn" data-pull="${m.name}">Install</button></div>`).join("");
 document.querySelectorAll("[data-pull]").forEach(el=>el.onclick=async()=>{el.textContent="Downloading… keep open";
@@ -144,8 +239,8 @@ document.querySelectorAll("[data-pull]").forEach(el=>el.onclick=async()=>{el.tex
   const d=await r.json();el.textContent=d.ok?"Installed ✓":(d.error||"Failed");status()}
  catch(e){el.textContent="Start Ollama first"}});
 $("pluginList").innerHTML=PLUGINS.map(p=>`<div class="row"><span><b>${p.name}</b><br><small>${p.desc}</small></span>
- <input type="checkbox" data-plug="${p.id}" ${pluginsOn.includes(p.id)?"checked":""} style="width:1.4rem;height:1.4rem"></div>`).join("");
+ <input type="checkbox" data-plug="${p.id}" ${pluginsOn.includes(p.id)?"checked":""} style="width:20px;height:20px;accent-color:#10a37f"></div>`).join("");
 document.querySelectorAll("[data-plug]").forEach(el=>el.onchange=()=>{
  pluginsOn=el.checked?[...new Set([...pluginsOn,el.dataset.plug])]:pluginsOn.filter(x=>x!==el.dataset.plug);save()});
-renderBots();renderChat();status();
+renderBots();renderChat();status();$("text").focus();
 </script></body></html>
